@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GOD OF SERVER — Cyber Security | Mod Create | Bot Developer</title>
+<style>
+  :root{
+    --bg:#05070a;
+    --bg2:#0b1016;
+    --line:#123041;
+    --cyan:#00e5ff;
+    --green:#00ff88;
+    --red:#ff2d55;
+    --amber:#ffb300;
+    --text:#cfe9f5;
+    --dim:#6d8a9c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Courier New', Consolas, monospace;
+    overflow-x:hidden;
+    line-height:1.55;
+  }
+  /* ===== SCANLINE OVERLAY ===== */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+    background:repeating-linear-gradient(0deg,rgba(0,229,255,.03) 0 1px,transparent 1px 3px);
+    mix-blend-mode:screen;
+  }
+  /* ===== LOGIN SCREEN ===== */
+  #login{
+    position:fixed;inset:0;z-index:10000;
+    background:radial-gradient(circle at 50% 40%,#0a1a22,#02040a 70%);
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .6s ease, visibility .6s;
+  }
+  #login.hide{opacity:0;visibility:hidden;}
+  .login-box{
+    width:min(92vw,420px);
+    border:1px solid var(--line);
+    background:rgba(5,15,20,.85);
+    padding:34px 28px;
+    box-shadow:0 0 40px rgba(0,229,255,.15), inset 0 0 30px rgba(0,229,255,.05);
+    border-radius:10px;
+    position:relative;
+  }
+  .login-box::before{
+    content:"";position:absolute;inset:-1px;border-radius:10px;
+    background:linear-gradient(135deg,var(--cyan),transparent 40%,var(--green));
+    z-index:-1;opacity:.35;filter:blur(14px);
+  }
+  .login-box h1{
+    font-size:1.25rem;letter-spacing:3px;color:var(--cyan);
+    text-align:center;text-shadow:0 0 12px var(--cyan);margin-bottom:6px;
+  }
+  .login-box p.sub{
+    text-align:center;color:var(--dim);font-size:.7rem;letter-spacing:1.5px;margin-bottom:24px;
+  }
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:.7rem;color:var(--dim);letter-spacing:1.5px;margin-bottom:6px;}
+  .field input{
+    width:100%;padding:11px 13px;background:#02080c;border:1px solid var(--line);
+    color:var(--green);font-family:inherit;font-size:.9rem;border-radius:6px;outline:none;
+    letter-spacing:1px;
+  }
+  .field input:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.35);}
+  .btn{
+    display:inline-block;padding:10px 18px;border:1px solid var(--cyan);
+    background:transparent;color:var(--cyan);font-family:inherit;font-size:.8rem;
+    letter-spacing:2px;cursor:pointer;border-radius:6px;text-decoration:none;
+    transition:.25s;
+  }
+  .btn:hover{background:var(--cyan);color:#02080c;box-shadow:0 0 22px var(--cyan);}
+  .login-btn{width:100%;margin-top:8px;padding:13px;font-weight:bold;}
+  #loginMsg{text-align:center;font-size:.72rem;color:var(--red);margin-top:14px;min-height:18px;}
+  /* ===== HEADER ===== */
+  header{
+    position:sticky;top:0;z-index:900;
+    background:rgba(5,7,10,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-wrap{
+    max-width:1200px;margin:auto;padding:12px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  .brand{display:flex;flex-direction:column;}
+  .brand .logo{
+    font-size:1.15rem;letter-spacing:3px;color:var(--cyan);
+    text-shadow:0 0 14px var(--cyan);font-weight:bold;
+  }
+  .brand .tag{font-size:.62rem;color:var(--dim);letter-spacing:1px;}
+  .brand .power{font-size:.6rem;color:var(--amber);letter-spacing:.5px;}
+  nav ul{list-style:none;display:flex;gap:22px;}
+  nav a{
+    color:var(--text);text-decoration:none;font-size:.78rem;letter-spacing:2px;
+    position:relative;padding-bottom:4px;
+  }
+  nav a::after{
+    content:"";position:absolute;left:0;bottom:0;height:1px;width:0;
+    background:var(--cyan);transition:.3s;
+  }
+  nav a:hover::after{width:100%;}
+  nav a:hover{color:var(--cyan);}
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;min-height:88vh;display:flex;align-items:center;justify-content:center;
+    text-align:center;overflow:hidden;padding:70px 20px;
+    background:url("https://www.image2url.com/r2/default/images/1797240654296-8d052fb7-e1ba-42b5-8262-04912e24df6e.jpg") center/cover no-repeat;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(2,4,10,.82),rgba(2,4,10,.93));
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,transparent 35%,#02040a 100%);
+  }
+  .hero-inner{position:relative;z-index:2;max-width:900px;}
+  .warn{
+    display:inline-block;font-size:.72rem;letter-spacing:2px;color:var(--red);
+    border:1px solid var(--red);padding:6px 14px;border-radius:30px;
+    text-shadow:0 0 10px var(--red);box-shadow:0 0 18px rgba(255,45,85,.35);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .hero h2{
+    font-size:clamp(1.5rem,5vw,3.2rem);letter-spacing:4px;color:#fff;margin:22px 0 8px;
+    text-shadow:0 0 18px var(--cyan),0 0 42px rgba(0,229,255,.5);
+  }
+  .hero h1{
+    font-size:clamp(1.2rem,4vw,2.3rem);letter-spacing:5px;color:var(--cyan);
+    text-shadow:0 0 16px var(--cyan);margin-bottom:14px;
+  }
+  .typed{
+    display:block;min-height:26px;font-size:clamp(.8rem,2.4vw,1rem);
+    color:var(--green);letter-spacing:2px;margin-bottom:18px;
+  }
+  .typed .cursor{display:inline-block;width:8px;height:1.1em;background:var(--green);
+    vertical-align:-2px;animation:blink .8s step-end infinite;}
+  @keyframes blink{50%{opacity:0}}
+  .hero-sub{font-size:.85rem;color:var(--dim);letter-spacing:1.5px;margin-bottom:28px;}
+  .hero-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}
+  .hero-btns .btn{border-color:var(--green);color:var(--green);}
+  .hero-btns .btn:hover{background:var(--green);color:#02080c;box-shadow:0 0 22px var(--green);}
+  .hero-btns .btn.red{border-color:var(--red);color:var(--red);}
+  .hero-btns .btn.red:hover{background:var(--red);color:#02080c;box-shadow:0 0 22px var(--red);}
+  /* ===== SECTIONS ===== */
+  section{padding:70px 20px;max-width:1200px;margin:auto;}
+  .sec-title{
+    font-size:1.05rem;letter-spacing:4px;color:var(--cyan);margin-bottom:8px;
+    text-shadow:0 0 12px rgba(0,229,255,.6);
+  }
+  .sec-title::before{content:"▸ ";color:var(--green);}
+  .sec-desc{font-size:.78rem;color:var(--dim);margin-bottom:30px;letter-spacing:1px;}
+  /* ===== STATUS PANEL ===== */
+  .status-panel{
+    border:1px solid var(--line);background:rgba(3,10,14,.9);border-radius:10px;
+    padding:24px;box-shadow:0 0 30px rgba(0,229,255,.08), inset 0 0 40px rgba(0,229,255,.04);
+  }
+  .status-head{
+    text-align:center;color:var(--red);letter-spacing:2px;font-size:.85rem;
+    border-bottom:1px dashed var(--line);padding-bottom:14px;margin-bottom:18px;
+    text-shadow:0 0 10px var(--red);
+  }
+  .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;}
+  .status-col h4{font-size:.75rem;letter-spacing:2px;margin-bottom:12px;color:var(--amber);}
+  .status-col h4.green{color:var(--green);}
+  .row{
+    display:flex;justify-content:space-between;font-size:.75rem;padding:6px 0;
+    border-bottom:1px dotted rgba(18,48,65,.7);letter-spacing:.5px;
+  }
+  .row .ok{color:var(--green);}
+  .row .bad{color:var(--red);}
+  /* ===== CARDS ===== */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+  .card{
+    border:1px solid var(--line);background:rgba(3,10,14,.82);border-radius:10px;
+    padding:18px;transition:.3s;position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;width:100%;height:2px;
+    background:linear-gradient(90deg,var(--cyan),var(--green));opacity:.5;
+  }
+  .card:hover{transform:translateY(-4px);border-color:var(--cyan);
+    box-shadow:0 10px 28px rgba(0,229,255,.18);}
+  .card .num{font-size:.68rem;color:var(--green);letter-spacing:2px;}
+  .card h3{font-size:.85rem;color:#fff;margin:6px 0 8px;letter-spacing:1px;}
+  .card p{font-size:.7rem;color:var(--dim);margin-bottom:14px;}
+  .card .dl{font-size:.7rem;}
+  /* ===== TEAM ===== */
+  .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;}
+  .member{
+    border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;
+    background:rgba(3,10,14,.85);transition:.3s;
+  }
+  .member:hover{border-color:var(--cyan);box-shadow:0 0 30px rgba(0,229,255,.18);}
+  .member img{
+    width:110px;height:110px;object-fit:cover;border-radius:50%;
+    border:2px solid var(--cyan);box-shadow:0 0 22px rgba(0,229,255,.5);margin-bottom:14px;
+  }
+  .member h3{color:var(--cyan);font-size:.95rem;letter-spacing:2px;}
+  .member .role{color:var(--amber);font-size:.7rem;letter-spacing:1.5px;margin:4px 0 10px;}
+  .member p{font-size:.72rem;color:var(--dim);}
+  /* ===== CONTACT ===== */
+  .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+  .contact-card{
+    border:1px solid var(--line);border-radius:10px;padding:20px;text-align:center;
+    background:rgba(3,10,14,.85);transition:.3s;
+  }
+  .contact-card:hover{border-color:var(--green);box-shadow:0 0 24px rgba(0,255,136,.18);}
+  .contact-card .ico{font-size:1.5rem;display:block;margin-bottom:8px;}
+  .contact-card h4{font-size:.78rem;color:var(--cyan);letter-spacing:2px;margin-bottom:6px;}
+  .contact-card a{color:var(--green);font-size:.72rem;text-decoration:none;word-break:break-all;}
+  .contact-card a:hover{text-decoration:underline;}
+  /* ===== ABOUT / HACKING TEXT ===== */
+  .txt-box{
+    border-left:2px solid var(--cyan);padding:18px 22px;background:rgba(3,10,14,.6);
+    border-radius:0 10px 10px 0;font-size:.8rem;color:var(--text);
+  }
+  .txt-box p{margin-bottom:12px;}
+  .txt-box p:last-child{margin-bottom:0;}
+  .txt-box strong{color:var(--cyan);}
+  .txt-box .meta{color:var(--amber);font-size:.72rem;letter-spacing:1px;}
+  /* ===== SERVICES TABLE ===== */
+  .service-list{list-style:none;}
+  .service-list li{
+    display:flex;justify-content:space-between;padding:10px 4px;font-size:.78rem;
+    border-bottom:1px dotted rgba(18,48,65,.8);
+  }
+  .service-list li span:last-child{color:var(--green);font-weight:bold;}
+  .steps{margin:18px 0;font-size:.78rem;color:var(--text);}
+  .steps li{margin-bottom:10px;list-style:none;}
+  .steps li b{color:var(--cyan);}
+  .order-link{margin-top:16px;display:inline-block;}
+  /* ===== FOOTER ===== */
+  footer{
+    border-top:1px solid var(--line);text-align:center;padding:34px 20px;
+    background:#02040a;
+  }
+  footer .f-logo{color:var(--cyan);letter-spacing:4px;font-size:.95rem;text-shadow:0 0 12px var(--cyan);}
+  footer .f-sub{color:var(--dim);font-size:.72rem;letter-spacing:1.5px;margin:6px 0 10px;}
+  footer .f-owner{color:var(--amber);font-size:.72rem;letter-spacing:2px;}
+  footer .f-lk{color:var(--dim);font-size:.65rem;margin-top:10px;}
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:720px){
+    .status-grid{grid-template-columns:1fr;}
+    nav ul{gap:14px;}
+    nav a{font-size:.7rem;letter-spacing:1px;}
+    .nav-wrap{justify-content:center;text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SYSTEM ================= -->
+<div id="login">
+  <div class="login-box">
+    <h1>GOD OF SERVER</h1>
+    <p class="sub">⚠ AUTHORIZED ACCESS ONLY ⚠</p>
+    <div class="field">
+      <label>USERNAME</label>
+      <input type="text" id="user" placeholder="Enter username" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>PASSWORD</label>
+      <input type="password" id="pass" placeholder="Enter password" />
+    </div>
+    <button class="btn login-btn" onclick="doLogin()">UNLOCK SYSTEM</button>
+    <div id="loginMsg"></div>
+  </div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="nav-wrap">
+    <div class="brand">
+      <span class="logo">GOD OF SERVER</span>
+      <span class="tag">Cyber Security | Mod create | Bot Developer | website create</span>
+      <span class="power">POWER BY CYBER TEMM IS GOD OF SERVER LEGEND HAKING TEMM ☠️</span>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#home">HOME</a></li>
+        <li><a href="#tools">TOOL</a></li>
+        <li><a href="#contact">CONTACT</a></li>
+        <li><a href="#about">ABOUT US</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<div class="hero" id="home">
+  <div class="hero-inner">
+    <span class="warn">⚠ CYBER SECURITY SYSTEM ACTIVE ⚠</span>
+    <h2>WELCOME TO GOD OF SERVER</h2>
+    <h1>GOD OF SERVER</h1>
+    <span class="typed"><span id="typedText"></span><span class="cursor"></span></span>
+    <p class="hero-sub">Dark Protection System<br>Cyber Security | Mod Developer</p>
+    <div class="hero-btns">
+      <a class="btn" href="https://www.youtube.com/@NIKIYAMOD" target="_blank">📺 YouTube Channel</a>
+      <a class="btn" href="https://whatsapp.com/channel/0029VbDEuCwLtOjHCR2gP31e" target="_blank">♻️ Whatsapp Channel</a>
+      <a class="btn red" href="https://whatsapp.com/channel/0029Vb96BSUF6smwu8sNdA06" target="_blank">📣 Dark Cyber Channel</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CYBER STATUS PANEL ================= -->
+<section>
+  <h2 class="sec-title">CYBER STATUS PANEL</h2>
+  <p class="sec-desc">Real-time dark protection system monitor</p>
+  <div class="status-panel">
+    <div class="status-head">⛔ SYSTEM LOCKDOWN • UNAUTHORIZED ACCESS ⛔</div>
+    <div class="status-grid">
+      <div class="status-col">
+        <h4>⚠ DETECTED THREATS</h4>
+        <div class="row"><span>Port Scan</span><span class="bad">BLOCKED</span></div>
+        <div class="row"><span>Root Injection</span><span class="bad">FAILED</span></div>
+        <div class="row"><span>Proxy Jump</span><span class="bad">DESTROYED</span></div>
+        <div class="row"><span>Dark Web Trace</span><span class="bad">DEFLECTED</span></div>
+      </div>
+      <div class="status-col">
+        <h4 class="green">🚨 SECURITY RESPONSE ACTIVE</h4>
+        <div class="row"><span>Shadow Tracer</span><span class="ok">ONLINE</span></div>
+        <div class="row"><span>Device Fingerprint</span><span class="ok">CAPTURED</span></div>
+        <div class="row"><span>Stealth Sensor</span><span class="ok">ACTIVE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD TOOLS ================= -->
+<section id="tools">
+  <h2 class="sec-title">DOWNLOAD TOOLS</h2>
+  <p class="sec-desc">All APK, MOD, and cyber tools — download direct</p>
+  <div class="cards" id="toolCards"></div>
+</section>
+
+<!-- ================= WHATSAPP BUG BOT BASE ================= -->
+<section>
+  <h2 class="sec-title">WHATSAPP BUG BOT BASE</h2>
+  <p class="sec-desc">Free bug bot bases — latest 2026</p>
+  <div class="cards" id="baseCards"></div>
+</section>
+
+<!-- ================= VIP BUG BOT TELEGRAM ================= -->
+<section>
+  <h2 class="sec-title">VIP BUG BOT FREE TELEGRAM BOT</h2>
+  <p class="sec-desc">Direct Telegram bot links</p>
+  <div class="cards" id="tgCards"></div>
+</section>
+
+<!-- ================= FREE COURSES ================= -->
+<section>
+  <h2 class="sec-title">FREE HACKING & CYBER SECURITY COURSES</h2>
+  <p class="sec-desc">Udemy paid courses for FREE</p>
+  <div class="cards" id="courseCards"></div>
+</section>
+
+<!-- ================= PREMIUM APPS ================= -->
+<section>
+  <h2 class="sec-title">PREMIUM APPS</h2>
+  <p class="sec-desc">Modded premium APK collection</p>
+  <div class="cards" id="premCards"></div>
+</section>
+
+<!-- ================= PYTHON CERTIFICATIONS ================= -->
+<section>
+  <h2 class="sec-title">FREE PYTHON CERTIFICATIONS</h2>
+  <p class="sec-desc">Learn Python free with certificates</p>
+  <div class="cards" id="pyCards"></div>
+</section>
+
+<!-- ================= UPLOAD METHODS ================= -->
+<section>
+  <h2 class="sec-title">UPLOAD METHODS</h2>
+  <p class="sec-desc">Free method & bot update channels</p>
+  <div class="txt-box">
+    <p>★ ꜰʀᴇᴇ ʙᴏᴛ ʟɪɴᴋ<br>★ ꜰʀᴇᴇ ꜰᴀᴄᴋ ɴᴜᴍʙᴇʀ ɢɪᴠᴇ ᴀᴡᴇʏꜱ<br>★ ꜰʀᴇᴇ ʜᴀᴄᴋɪɴɢ ᴛᴏᴏʟꜱ<br>★ ᴀʟʟ ᴡʜᴀᴛꜱᴀᴩᴩ ʙᴏᴛ ᴜᴩᴅᴀᴛᴇꜱ<br>★ ᴩʀᴇᴍɪᴜᴍ ᴀᴩᴩꜱ<br>★ ᴀʟʟ ʙᴏᴛ ᴜᴩᴅᴀᴛᴇᴅ ᴄᴏᴍᴍᴀɴᴅꜱ<br>★ ꜰʀᴇᴇ ʙᴏᴛ ᴅᴇᴩʟᴏʏ ᴜᴩᴛᴀᴛᴇꜱ<br>★ ꜰʀᴇᴇ ʜᴏꜱᴛɪɴɢ ꜱɪᴛᴇꜱ<br>★ ꜰᴀᴄᴋ ɴᴏᴍʙᴇʀ ᴛʀɪᴋꜱ<br>★ ᴡʜᴀᴛꜱᴀᴩᴩ ʙᴀɴ, ᴜɴʙᴀɴ ᴍᴇᴛʜᴏᴅꜱ<br>★ ʜᴀᴄᴋ ᴀʟʟ ᴍᴇꜱꜱᴀɢᴇꜱ<br>★ ʜᴀᴄᴋ ᴏʟᴅ ᴍᴇꜱꜱᴀɢᴇꜱ<br>★ ʜᴀᴄᴋ ᴄᴀʟʟ ʟᴏɢꜱ<br>★ ʜᴀᴄᴋ ᴠɪᴄᴛɪᴍ ᴇᴍᴀɪʟ<br>★ ʜᴀᴄᴋ ᴅᴇᴠɪᴄᴇ ɪɴꜰᴏ<br>★ ʜᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴ<br>★ ʜᴀᴄᴋ ᴘɪᴄᴛᴜʀᴇꜱ<br>★ ʜᴀᴄᴋ ᴏᴛᴘ<br>★ ʜᴀᴄᴋ ᴀʟʟ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ<br>★ ʜᴀᴄᴋ ᴋᴇʏᴡᴏʀᴅ<br>★ ᴅᴇᴠɪᴄᴇ ᴅᴇʙᴜɢɢɪɴɢ<br>★ ᴀʟʟ ᴅᴀᴛᴀ ꜱᴇɴᴅ ᴏɴ ʏᴏᴜʀ ʙᴏᴛ</p>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section>
+  <h2 class="sec-title">TEAM</h2>
+  <p class="sec-desc">God Of Server team owners</p>
+  <div class="team">
+    <div class="member">
+      <img src="https://www.image2url.com/r2/default/images/1796929553001-867fdf4c-319c-4b1c-9d55-8ccc08d126fc.jpg" alt="NIKIYA MOD" />
+      <h3>😈 NIKIYA MOD</h3>
+      <div class="role">God of Server Team Owner</div>
+      <p>Cyber dark hacker, all system access, mod create, website developer, WhatsApp Bot developer, hacking tools create.</p>
+    </div>
+    <div class="member">
+      <img src="https://image2url.com/r2/default/images/1775586741418-571d44c8-4346-43ec-9350-2b2211983946.jpg" alt="QUEEN NIKI" />
+      <h3>😈 QUEEN NIKI</h3>
+      <div class="role">God of Server Team Owner (Girl)</div>
+      <p>All access and team maintain. Power by girl.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES / BY TOOLS ================= -->
+<section>
+  <h2 class="sec-title">🌐 OFFICIAL PREMIUM TECH SERVICES & TOOLS 🌐</h2>
+  <p class="sec-desc">📊 AVAILABLE SERVICES & TOOLS (මිල ගණන්)</p>
+  <ul class="service-list">
+    <li><span>🛠️ Website Creator</span><span>LKR 250</span></li>
+    <li><span>🤖 Bug Bot Link</span><span>LKR 159</span></li>
+    <li><span>🎭 TikTok Account Report Clear</span><span>LKR 200</span></li>
+    <li><span>⚠️ WhatsApp Number Permanent Ban Code</span><span>LKR 400</span></li>
+    <li><span>😏 AI Photos Generate</span><span>LKR 159</span></li>
+    <li><span>💥 WhatsApp Number Unban</span><span>LKR 159</span></li>
+  </ul>
+  <p class="sec-desc" style="margin-top:24px;">📋 HOW TO ORDER (ඇණවුම් කරන්නේ කෙසේද)</p>
+  <ul class="steps">
+    <li><b>1️⃣</b> Select the tool or service you need from the list.<br>(ඔබට අවශ්‍ය මෙවලම හෝ සේවාව තෝරාගන්න.)</li>
+    <li><b>2️⃣</b> Message the developer directly with your choice.<br>(පහත ලින්ක් එකෙන් අපව සම්බන්ධ කරගෙන ඔබේ අවශ්‍යතාව පවසන්න.)</li>
+    <li><b>3️⃣</b> Make the secure payment and receive your product instantly.<br>(ගෙවීම් කටයුතු සිදුකර සේවාව හෝ ලබාගන්න.)</li>
+  </ul>
+  <p class="sec-desc">💳 SECURE PAYMENT & INSTANT DELIVERY<br>ඔබට අවශ්‍ය ඕනෑම සේවාවක් ඉහත මිල ගණන් ගෙවා ඉක්මනින් ලබාගත හැක.<br>All services are configured professionally with full support.</p>
+  <a class="btn order-link" href="https://wa.me/94XXXXXXXXX" target="_blank">📲 ORDER NOW</a>
+  <p class="sec-desc" style="margin-top:20px;">🇱🇰 BEST CYBER TEAM OF SRI LANKA 🇱🇰</p>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact">
+  <h2 class="sec-title">CONTACT</h2>
+  <p class="sec-desc">Connect with God Of Server</p>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <span class="ico">📧</span>
+      <h4>EMAIL</h4>
+      <a href="mailto:hakarnikiya@gmail.com">hakarnikiya@gmail.com</a>
+    </div>
+    <div class="contact-card">
+      <span class="ico">📺</span>
+      <h4>YOUTUBE CHANNEL</h4>
+      <a href="https://www.youtube.com/@NIKIYAMOD" target="_blank">@NIKIYAMOD</a>
+    </div>
+    <div class="contact-card">
+      <span class="ico">♻️</span>
+      <h4>WHATSAPP CHANNEL</h4>
+      <a href="https://whatsapp.com/channel/0029VbDEuCwLtOjHCR2gP31e" target="_blank">Join Channel</a>
+    </div>
+    <div class="contact-card">
+      <span class="ico">📣</span>
+      <h4>DARK CYBER CHANNEL</h4>
+      <a href="https://whatsapp.com/channel/0029Vb96BSUF6smwu8sNdA06" target="_blank">Join Dark Cyber</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <h2 class="sec-title">ABOUT US</h2>
+  <p class="sec-desc">Team: God Of Server | Category: Cyber Tools | Server Projects | Mod Create</p>
+  <div class="txt-box">
+    <p>Welcome to the official platform of <strong>Nikiya</strong> and the <strong>God Of Server</strong> team.</p>
+    <p>This website was created to explore the world of technology, servers, and cyber security tools. Our mission is to build, modify, and share different digital creations that help people understand how modern systems and online platforms work.</p>
+    <p>The God Of Server team is focused on innovation, learning, and Mod Create projects. We experiment with tools, server technologies, and modifications to improve our skills and develop new ideas.</p>
+    <p>This platform represents our passion for technology and the digital world. Every project we share is part of our journey to learn, create, and push the limits of what we can build.</p>
+    <p class="meta">Team: God Of Server<br>Category: Cyber Tools | Server Projects | Mod Create</p>
+  </div>
+
+  <h2 class="sec-title" style="margin-top:44px;">HACKING</h2>
+  <div class="txt-box">
+    <p>Hacking is the process of understanding how computer systems, networks, and security mechanisms work. In this category, we share basic knowledge about cyber security, ethical hacking concepts, and different tools used for learning and testing systems.</p>
+    <p>Our goal is to help people learn more about technology, improve their skills, and explore the digital world safely.</p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="f-logo">GOD OF SERVER</div>
+  <div class="f-sub">Cyber Security Community</div>
+  <div class="f-owner">Owner : NIKIYA | QUEEN NIKI</div>
+  <div class="f-lk">POWER BY CYBER TEMM IS GOD OF SERVER LEGEND HAKING TEMM ☠️</div>
+</footer>
+
+<script>
+/* ================= LOGIN ================= */
+const VALID_USER = "NIKIYA2027";
+const VALID_PASS = "GODNIKIAPP";
+
+function doLogin(){
+  const u = document.getElementById("user").value.trim();
+  const p = document.getElementById("pass").value;
+  const msg = document.getElementById("loginMsg");
+  if(u === VALID_USER && p === VALID_PASS){
+    msg.style.color = "#00ff88";
+    msg.textContent = "✔ ACCESS GRANTED — LOADING SYSTEM...";
+    setTimeout(()=>{
+      document.getElementById("login").classList.add("hide");
+    }, 700);
+  } else {
+    msg.style.color = "#ff2d55";
+    msg.textContent = "✖ ACCESS DENIED — INVALID CREDENTIALS";
+  }
+}
+document.getElementById("pass").addEventListener("keydown", e=>{
+  if(e.key === "Enter") doLogin();
+});
+
+/* ================= TYPING ANIMATION ================= */
+const typedLines = [
+  "Dark Protection System",
+  "Cyber Security | Mod Developer",
+  "All System Access • Mod Create • Bot Developer",
+  "Welcome to the Dark Side of Technology"
+];
+const typedEl = document.getElementById("typedText");
+let li = 0, ci = 0, deleting = false;
+
+function typeLoop(){
+  const line = typedLines[li];
+  if(!deleting){
+    typedEl.textContent = line.slice(0, ci + 1);
+    ci++;
+    if(ci === line.length){
+      deleting = true;
+      return setTimeout(typeLoop, 1500);
+    }
+    return setTimeout(typeLoop, 55);
+  } else {
+    typedEl.textContent = line.slice(0, ci - 1);
+    ci--;
+    if(ci === 0){
+      deleting = false;
+      li = (li + 1) % typedLines.length;
+      return setTimeout(typeLoop, 350);
+    }
+    return setTimeout(typeLoop, 28);
+  }
+}
+typeLoop();
+
+/* ================= DATA ================= */
+const tools = [
+  ["01","WHATSAPP MOD APK","Modified WhatsApp APK","https://www.mediafire.com/file/n96lcs0muka6ttp/%25F0%259D%259C%258A%25D2%2593%25E1%25B7%25A2%25D2%2593%25CD%25A3%25C9%25AA%25CD%25A5%25E1%25B4%2584%25E1%25B7%2589%25C9%25AA%25E1%25B7%25A4%25E1%25B4%2580%25E1%25B7%259C%25CA%259F%25C2%25B0%25C2%25A5%25C3%2598%25E2%2582%25A9%25E2%2582%25B3%25C2%25B0V5_2.26.39.80_com.gbwhatsapp2.apk/file"],
+  ["02","AUTO WHA CALLS END APK","Auto call end tool","https://www.mediafire.com/file/7f3e9u8qkwuy8rx/AUTO_COLL_END_4.0.apk/file"],
+  ["03","DEEP WEB APK","Deep web browser APK","https://www.mediafire.com/file/vpdbsxrkxwwo3ci/Deep_WEB_5.3.5_apks.apk/file"],
+  ["04","WHATSAPP BAND CODE APK","WhatsApp ban code collection","https://www.mediafire.com/file/zlylnji3n4iurdw/WHATSAPP_BAND_CODE.zip/file"],
+  ["05","PIXELLAB MOD APK","PixelLab mod version","https://www.mediafire.com/file/f9aadgoixolizyl/MOD_Pixellab_v1_2.0.7_%25E7%2588%25AA%25E5%258D%2582%25E4%25B9%2599_%25E5%258D%2582%25E3%2584%25A5%25E1%2590%25AF%25E4%25B8%25A8%25E5%2587%25A0.zip/file"],
+  ["06","FIGHTING KEYBOARD APK","Fighting keyboard mod","https://www.mediafire.com/file/2skn0yyhswv8l6l/%25F0%259F%2587%25A6%25F0%259F%2587%25B4%25E2%2583%259E%25E2%259A%2596%25EF%25B8%258F%25F0%259D%2590%258D%25CC%25B7%25C9%25AA%25E1%25B4%258B%25C9%25AA%25CD%25A0%25CA%258F%25CD%25A2%25E1%25B4%2580%25E2%258A%2591%25CD%25AD%25CD%259E_%25F0%259F%2594%25B1%25CD%25A2%25F0%259D%2590%258C%25CC%25B8%25E1%25B4%258F%25CD%25A0%25E1%25B4%2585%25E2%258A%2592%25E1%25B7%259E%25F0%259F%2587%25A6%25F0%259F%2587%25B4%25E2%2583%259E%25E2%259A%2596%25EF%25B8%258F__%25E1%25B4%2598%25E1%25B4%258F%25E1%25B4%25A1%25E1%25B4%2587%25CA%2580_%25CA%2599%25CA%258F_%25E1%25B4%258D%25E1%25B4%2587%25E1%25B4%258D%25CA%2599%25E1%25B4%2587%25CA%2580_%25E1%25B4%258F%25EA%259C%25B0_%25E1%25B4%259B%25CA%259C%25E1%25B4%2587_%25C9%25B4%25C9%25AA%25E1%25B4%258B%25E1%25B4%2584%25CA%258F_%25EA%259C%25B0%25E1%25B4%2580%25E1%25B4%258D%25C9%25AA%25CA%259F%25CA%258F._%25EA%259C%25B0%25C9%25AA%25C9%25A2%25CA%259C%25E1%25B4%259B%25C9%25AA%25C9%25B4%25C9%25A2_%25E1%25B4%258B%25E1%25B4%2587%25CA%258F%25CA%2599%25E1%25B4%258F%25E1%25B4%2580%25CA%2580%25E1%25B4%2585_%25F0%259D%2590%25951.apk/file"],
+  ["07","BAND TOOL APK","Band tool APK","https://www.mediafire.com/file/9472eyzduzgntds/%25E2%259A%25A1%25F0%259D%2590%2596%25F0%259D%2590%2587%25F0%259D%2590%2580%25F0%259D%2590%2593%25F0%259D%2590%2580%25F0%259D%2590%2592%25F0%259D%2590%258F%25F0%259D%2590%258F_%25F0%259D%2590%2581%25F0%259D%2590%2580%25F0%259D%2590%258D%25F0%259D%2590%2583_%25F0%259D%2590%258D%25F0%259D%2590%2588%25F0%259D%2590%258A%25F0%259D%2590%2588_%25F0%259D%2590%258C%25F0%259D%2590%258E%25F0%259D%2590%2583%25E2%259A%25A1_1.0.apk/file"],
+  ["08","WHA HAKING TOOL APK","WhatsApp hacking tool","https://www.mediafire.com/file/9fqxlc8qo17ytfm/HAKING_NIKIYA_TOOLS_1.0.apk/file"],
+  ["09","VIRUS TEXT APK","Virus text JSON","https://www.mediafire.com/file/s59se8a0b7s7c8z/NIKCY_BUG_V1_TAXT.json/file"],
+  ["10","PIXELLAB MOD 02 APK","PixelLab mod v2","https://www.mediafire.com/file/76y9eamubu7dpxy/niki_mod_pixellab_2.1.1.apk/file"],
+  ["11","BAND IMEGE APK","Band image pack","https://www.mediafire.com/file/1ub66fq8dkbrb1o/IMG-20260821-WA0005.zip/file"],
+  ["12","WHATSAPP BUSINESS BETA VERIFY","Business beta verify link","https://play.google.com/apps/testing/com.whatsapp.w4b"],
+  ["13","HAKCR GPT WEBSITE","AI hacking assistant","https://hackergpt.app/auth/login"],
+  ["14","PHOTO EDITOR WEBSITE","Online photo editor","https://dpnode.online/r/60c9c0611b64"],
+  ["15","PHOTO EDITOR WEBSITE 02","Online photo editor v2","https://dpnode.online/r/60c9c0611b64"],
+  ["16","CRAXS RAT APK","Remote access tool","https://www.mediafire.com/file/x6v9ov0se6wlzok/Craxs_Rat_1.0.apk/file"],
+  ["17","WHATSAPP BOOMBER WEBSITE","WhatsApp bomber web app","https://druzz-dev-boombar.vercel.app/"],
+  ["18","HAKCR AI WEBSITE","Hacker AI website","https://hackerai.co/"],
+  ["19","WHATSAPP BAND SAVER TELEGRAM","Band saver Telegram link","https://t.me/SolutionsSupporter"],
+  ["20","WHRM GPT LINK","WormGPT AI","https://wormgpt.net/"],
+  ["21","WHATSAPP CATALOGUE APK","WhatsApp catalogue APK","https://rb.gy/zdihhr"],
+  ["22","BAND CHECKR APK","Ban checker APK","https://www.mediafire.com/file/xezk0fcxql92tuq/WhatsApp_2.21.8.17.zip/file"],
+  ["23","WHA VIRUS CREATE WEB","Spam text generator","https://emojicombos.com/spam"],
+  ["24","WHATSAPP TEXT REPORTER","Text repeater web","https://www.text-repeater.app/repeat-text-whatsapp"],
+  ["25","DARK CYBER STORE APK","Dark cyber store app","https://www.mediafire.com/file/liuz1wtt9q35fkm/DARK.CYBER.APP.zip/file"],
+  ["26","MOBILE RESET APK","Mobile reset tool","https://www.mediafire.com/file/mpn3hoq48o3kltw/MOBILE-RESET-APK.7z/file"],
+  ["27","PHONE HACK RAT APK","Phone RAT","https://www.mediafire.com/file/du9tybq34i3pbgp/OLD_HACKER.7z/file"],
+  ["28","HACK WHATSAPP NUMBER APK","WhatsApp number hack","https://www.mediafire.com/file/vagee7vbtcdauhh/WHATSAPP-HACK-2025-BY-TEAM-WORLD-KING.7z/file"],
+  ["29","VERIFY WHATSAPP APK","Verify WhatsApp APK","https://drive.google.com/file/d/1LUJ8Nqx_FdmzOKAUETWk6oTFNc3t-Dd_/view?usp=drivesdk"],
+  ["30","ANDROID HACKING TOOLS APK","Android hacking toolkit","https://indianshortner.in/0LYw"],
+  ["31","WIFI HACKING PANEL APK","WiFi hacking panel","https://drive.google.com/drive/folders/1AWNtkckGBrnH8mbOqwx6MYzyFUZmWIrg"],
+  ["32","WHA BAND TOOLS APK","WhatsApp ban methods","https://www.mediafire.com/file/jp2lyec8ttu8jzq/ALL_SOCIAL_MEDIA_ACCOUNT_BAN_METHOD_.zip/file"],
+  ["33","INSTAGRAM HACK APK","Instagram hack guide","https://www.mediafire.com/file/f6us21qvvcdpzmy/How_to_Instagram_h%2540k_by_UK-HACKER.zip/file"],
+  ["34","METHODS PACK APK","All methods document","https://docs.google.com/document/d/1w0TRFHGQiIqUMk1UQjtKlEvcnZ6pSlHJs966t_pmtnA/edit?usp=drivesdk"]
+];
+
+const bases = [
+  ["01","Shadow Empire Base","Shadow Empire bug bot base","https://www.mediafire.com/file/9xv1bpw8yezg6te/Shadow_Empire%25282%2529.zip/file"],
+  ["02","Lubyz Official V4.0","Lubyz bug bot base","https://www.mediafire.com/file/xqepk76tg7ogap3/Lubyz_Official_V4.0_Bug_Only%2521%2521_%2523New2026.zip/file"],
+  ["03","X-Voids V4.1","X-Voids bug bot base","https://www.mediafire.com/file/71av3sfzpblruso/X-Voids_V4.1.zip/file"],
+  ["04","Vaeltrix V3.0","Vaeltrix bug bot base","https://www.mediafire.com/file/yn0qoxz0v0bxtac/Vaeltrix+V3.0+Buy+Only.zip/file"],
+  ["05","NIKA V19 GEN2 INFINITY","NIKA V19 bug bot base","https://www.mediafire.com/file/y0w6uwpowug9589/NIKA_V19_GEN2_INFINITY_FREE_%2528_NEW_FIXED_%2529.zip/file"],
+  ["06","XWORM XX V1.0","XWORM bug bot base","https://www.mediafire.com/file/uoplci7dvahtbt7/XWORM_-_XX_V1.0_FREE_%2521%2521%2521.zip/file"],
+  ["07","Justin V24 Free","Justin bug bot base","https://www.mediafire.com/file/5eo2ka2lsaotni0/justin-v24_%2528_versi_free2026_%2529.zip/file"],
+  ["08","Vilesta V10.0","Vilesta bug bot base","https://www.mediafire.com/file/kkrp0f83tbditju/🐉⃝⃝𝐕𝐢𝐥𝐞𝐬𝐭𝐚͢+𝐕𝟏𝟎.𝟎͞🦠͞.zip/file"],
+  ["09","Holow V7.2 Free","Holow bug bot base","https://www.mediafire.com/file/kpn6vh61jnf3bok/Holow_V7.2_Free.zip/file"],
+  ["10","Vampire Killer V6","Vampire Killer bug bot base","https://www.mediafire.com/file/iu4snqavtdl3d1l/vampire+killer+v6+off.zip/file"],
+  ["11","Shadow V1 GEN2","Shadow bug bot base","https://www.mediafire.com/file/ivt5ovyyxrlccwg/SHADOW_V1_GEN2.zip/file"],
+  ["12","KuramaMods 2.6","KuramaMods bug bot APK","https://www.mediafire.com/file/t9v8jj6fxv9xgck/KuramaMods_2.6+By+Krishna.apk/file"],
+  ["13","Best Base 13","Bug bot base #13","https://www.mediafire.com/file/j0j7pf813nn8dlj/.zip/file"]
+];
+
+const tgBots = [
+  "MasterincVIPBot","ebugtelebot","Bahirava_Bug_Tele_Free_Bot","dora_crasher_0_bot",
+  "venombugx_bot","xbugtelebot","rajuvipbug_bot","L3ADERBUG_BOT","zami_vip_md_bot",
+  "bahiravabotbot","rajubugg_bot","free_wp_b4n_bot","lakiya_vip_tele_bot","makarabug_bot",
+  "hamzaMD_bot","remszzvip_bot","Cam_hack_by_lod_1_bot","Ban_md_tele_x_wha_bot",
+  "Bahirava_Whatsapp_Md_Bot","whatsappsuspender_bot","lod_tech_back","sayanxbug_bot",
+  "FREEQAXERCRASHBVGBOT","Dev_Mitzii_crasher_v1_bot","AKIRA_BUG_bot","Public_hosungrbot",
+  "LEADERSHAH_VIPBOT","Bahirava_Ban_Free_Bot","emdtelebot","Mixy2_vip_bot",
+  "rajumdxbug_bot","subhanxmd_bot","EasyStatsBot","LiveLoactionBot"
+];
+
+const courses = [
+  ["Udemy 01","Dark Web Anonymity & Cryptocurrency","https://www.udemy.com/course/introduction-to-dark-web-anonymity-and-cryptocurrency/"],
+  ["Udemy 02","Ethical Hacking for Beginners","https://www.udemy.com/course/ethical-hacking-for-beginners-beginner-to-advance/"],
+  ["Udemy 03","Ethical Hacking with Parrot OS","https://www.udemy.com/course/ethical-hacking-with-parrot-security-os/"],
+  ["Udemy 04","Web Hacking XSS & SQL Injection","https://www.udemy.com/course/lees-web-hacking-cross-site-scripting-sql-injection/"],
+  ["Udemy 05","Ethical Hacking in Hindi","https://www.udemy.com/course/ethical-hacking-for-beginners-in-hindi/"],
+  ["Udemy 06","Hacking & Pentesting Android Apps","https://www.udemy.com/course/foundations-of-hacking-and-pentesting-android-apps/"],
+  ["Udemy 07","Burp Suite","https://www.udemy.com/course/burp-suite/"],
+  ["Udemy 08","Ethical Hacking Basics Kali 2021","https://www.udemy.com/course/ethical-hacking-basics-kali-20211/"]
+];
+
+const premiumApps = [
+  ["TikTok Premium","TikTok v43.9.1 Platinum","https://www.mediafire.com/file/aaln9zpu08ppaf3/TikTok_v43.9.1_%2528Platinum%2529_arm8.apk/file"],
+  ["Spotify Premium","Spotify v9.1.22.1630","https://www.mediafire.com/file/retqcubmghi0q7d/Spotify_v9.1.22.1630_%2528Premium%2529.apk/file"],
+  ["SnapTube Premium","SnapTube v7.55.1.75502401","https://www.mediafire.com/file/5nkg49v4hnqhdp3/Snaptube_v7.55.1.75502401_%2528ViP%2529.apk/file"],
+  ["Snapchat Premium","Snapchat v2.30 by FouadMODS","https://www.mediafire.com/file/6db5vlmj3rdhsi4/Snapchat_v2.30_by_FouadMODS.apk/file"],
+  ["SHAREit Premium","SHAREit v6.53.48 HWI","https://www.mediafire.com/file/x9xmuharvuc0mhj/SHAREit_v6.53.48_HWI_%2528Premium%2529.apk/file"],
+  ["Remini Premium","Remini PRO APK","https://www.mediafire.com/file/xnhop8h1fxyepsx/Remini-PRO.apk/file"],
+  ["Playit Premium","PLAYit v2.7.46.46 VIP","https://www.mediafire.com/file/6p6slrk0wetoy19/PLAYit_v2.7.46.46_%2528ViP%2529.apk/file"],
+  ["Netflix Premium","Netflix v9.53.0 Premium","https://www.mediafire.com/file/bdgof9s1plukhse/Netflix_v9.53.0_%2528Premium%2529.apk/file"],
+  ["Jazz Cash Premium","JazzCash 9.0.99","https://www.mediafire.com/file/dy4ko3wz54y6g0y/JazzCash_9.0.99.apk/file"],
+  ["Instagram Premium","Instagram Premium APK","https://www.mediafire.com/file/14130672tcuig80/Ins"]
+];
+
+const pythonCerts = [
+  ["Python for Beginners","Microsoft Intro to Python","https://learn.microsoft.com/en-us/shows/intro-to-python-development/"],
+  ["Programming with Python 3.X","Simplilearn free course","https://www.simplilearn.com/free-python-programming-course-skillup"],
+  ["Advanced Python","Codecademy advanced","https://www.codecademy.com/learn/learn-advanced-python"],
+  ["AI Python for Beginners","DeepLearning.AI","https://www.deeplearning.ai/short-courses/ai-python-for-beginners/"],
+  ["Python Libraries for Data Science","Simplilearn free course","https://www.simplilearn.com/learn-python-libraries-free-course-skillup"],
+  ["Data Analysis with Python","freeCodeCamp","https://www.freecodecamp.org/learn/data-analysis-with-python/#data-analysis-with-python-course"]
+];
+
+/* ================= RENDER ================= */
+function cardHTML(num, title, desc, url){
+  return `<div class="card">
+    <div class="num">${num}</div>
+    <h3>${title}</h3>
+    <p>${desc}</p>
+    <a class="btn dl" href="${url}" target="_blank" rel="noopener">⬇ DOWNLOAD</a>
+  </div>`;
+}
+
+document.getElementById("toolCards").innerHTML = tools.map(t => cardHTML(t[0], t[1], t[2], t[3])).join("");
+document.getElementById("baseCards").innerHTML = bases.map(b => cardHTML(b[0], b[1], b[2], b[3])).join("");
+document.getElementById("courseCards").innerHTML = courses.map(c => cardHTML(c[0], c[1], "Free Udemy course", c[2])).join("");
+document.getElementById("premCards").innerHTML = premiumApps.map(p => cardHTML("★", p[0], p[1], p[2])).join("");
+document.getElementById("pyCards").innerHTML = pythonCerts.map(p => cardHTML("🐍", p[0], p[1], p[2])).join("");
+
+document.getElementById("tgCards").innerHTML = tgBots.map((bot, i) => {
+  const num = String(i + 1).padStart(2, "0");
+  return `<div class="card">
+    <div class="num">${num}</div>
+    <h3>@${bot}</h3>
+    <p>Free VIP Bug Bot — Telegram</p>
+    <a class="btn dl" href="https://t.me/${bot}" target="_blank" rel="noopener">✈ OPEN BOT</a>
+  </div>`;
+}).join("");
+</script>
+</body>
+</html>
